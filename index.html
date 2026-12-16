@@ -6,150 +6,102 @@
 <meta name="theme-color" content="#10111d">
 <title></title>
 <style>
-  * { box-sizing: border-box; }
-  html, body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-    background: #10111d;
-  }
-  body {
-    display: grid;
-    place-items: center;
-  }
-  .scene {
-    position: relative;
-    width: min(100vw, 177.7778vh);
-    height: min(100vh, 56.25vw);
-    overflow: hidden;
-    isolation: isolate;
-    background:
-      radial-gradient(ellipse 56% 44% at 13% 4%, rgba(120, 91, 91, .23), transparent 70%),
-      radial-gradient(ellipse 72% 52% at 48% 53%, rgba(27, 28, 39, .58), transparent 76%),
-      linear-gradient(112deg, #22212a 0%, #171722 31%, #10111d 68%, #0d101b 100%);
-  }
-  .scene::before {
-    content: "";
-    position: absolute;
-    inset: -12%;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(67deg, transparent 0 10%, rgba(255, 220, 205, .10) 16%, rgba(255, 220, 205, .035) 22%, transparent 32%),
-      linear-gradient(76deg, transparent 0 18%, rgba(255, 222, 204, .065) 23%, rgba(255, 222, 204, .018) 31%, transparent 42%),
-      radial-gradient(ellipse 19% 33% at 16% 0%, rgba(255, 208, 190, .34), transparent 78%);
-    filter: blur(18px);
-    opacity: .9;
-  }
-  .scene::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 67% 20% at 34% 88%, rgba(188, 190, 198, .13), transparent 72%),
-      radial-gradient(ellipse 42% 15% at 6% 83%, rgba(173, 174, 185, .09), transparent 75%),
-      linear-gradient(180deg, transparent 55%, rgba(7, 9, 17, .12) 100%);
-    filter: blur(12px);
-  }
-  canvas {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10111d}
+body{display:grid;place-items:center}
+.scene{
+  position:relative;
+  width:min(100vw,177.7778vh);
+  height:min(100vh,56.25vw);
+  overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(ellipse 42% 58% at 7% 0%,rgba(160,124,119,.25),transparent 74%),
+    radial-gradient(ellipse 75% 68% at 45% 53%,rgba(29,29,41,.35),transparent 78%),
+    linear-gradient(112deg,#24232b 0%,#1b1b26 29%,#12131f 65%,#0e111c 100%);
+}
+.scene:before{
+  content:"";position:absolute;inset:-25%;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(69deg,transparent 0 8%,rgba(255,220,204,.19) 13%,rgba(255,220,204,.10) 17%,transparent 29%),
+    linear-gradient(75deg,transparent 0 14%,rgba(255,218,200,.14) 19%,rgba(255,218,200,.055) 24%,transparent 38%),
+    linear-gradient(62deg,transparent 0 4%,rgba(255,222,209,.08) 10%,transparent 23%),
+    radial-gradient(ellipse 20% 36% at 15% 0%,rgba(255,211,196,.48),transparent 78%);
+  filter:blur(22px);opacity:.95;
+}
+.scene:after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 78% 25% at 29% 88%,rgba(183,185,194,.14),transparent 74%),
+    radial-gradient(ellipse 45% 20% at 0% 83%,rgba(181,181,190,.11),transparent 75%),
+    linear-gradient(180deg,transparent 58%,rgba(8,9,17,.15));
+  filter:blur(13px);
+}
+canvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
-<main class="scene" aria-label="Animated warm golden particles floating through a dark atmospheric scene">
-  <canvas id="particles"></canvas>
+<main class="scene" aria-label="Warm golden particles drifting through a dark atmospheric scene">
+<canvas id="particles"></canvas>
 </main>
 <script>
-(() => {
-  const canvas = document.getElementById('particles');
-  const ctx = canvas.getContext('2d', { alpha: true });
-  const scene = canvas.parentElement;
-  let width = 0, height = 0, scale = 1, particles = [];
-  const rand = (a, b) => a + Math.random() * (b - a);
-
-  function resize() {
-    const rect = scene.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
-    scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    const count = Math.round(width * height / 3900);
-    particles = Array.from({ length: count }, () => {
-      const spread = Math.pow(Math.random(), 1.35);
-      return {
-        x: rand(.02, .96) * width,
-        y: height * (.50 + spread * .22),
-        baseY: height * (.50 + spread * .22),
-        r: Math.pow(Math.random(), 2.2) * 2.7 + .28,
-        alpha: rand(.18, .78),
-        phase: rand(0, Math.PI * 2),
-        speed: rand(.12, .62),
-        drift: rand(2, 13),
-        warm: Math.random()
-      };
-    });
+(()=>{
+ const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+ const scene=canvas.parentElement;
+ let w=0,h=0,dpr=1,particles=[];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function resize(){
+  const r=scene.getBoundingClientRect();w=r.width;h=r.height;
+  dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.round(w*h/1450);
+  particles=Array.from({length:count},()=>{
+   const band=Math.pow(Math.random(),1.55);
+   return {
+    x:rand(-.025,1.025)*w,
+    y:h*(.50+band*.25),
+    r:Math.pow(Math.random(),2.35)*2.25+.22,
+    alpha:rand(.12,.68),
+    phase:rand(0,Math.PI*2),
+    speed:rand(.18,.55),
+    drift:rand(1.5,9),
+    warm:Math.random()>.43
+   };
+  });
+ }
+ function bloom(x,y,r,a,warm){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  const c=warm?'255,190,157':'255,220,199';
+  g.addColorStop(0,'rgba('+c+','+a+')');
+  g.addColorStop(.18,'rgba('+c+','+(a*.48)+')');
+  g.addColorStop(1,'rgba('+c+',0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ }
+ const start=performance.now();
+ function draw(now){
+  const t=(now-start)/1000;
+  ctx.clearRect(0,0,w,h);
+  // A low, diffuse veil behind the floating lights.
+  const mist=ctx.createRadialGradient(w*.32,h*.77,0,w*.32,h*.77,w*.72);
+  mist.addColorStop(0,'rgba(198,192,194,.075)');
+  mist.addColorStop(.48,'rgba(155,155,170,.035)');
+  mist.addColorStop(1,'rgba(130,130,150,0)');
+  ctx.fillStyle=mist;ctx.fillRect(0,h*.48,w,h*.52);
+  for(const p of particles){
+   const x=p.x+Math.sin(t*.12+p.phase)*p.drift;
+   const y=p.y+Math.sin(t*p.speed+p.phase)*(.8+p.r*1.8);
+   const pulse=.62+.38*Math.sin(t*(.55+((Math.sin(p.phase)+1)*.22))+p.phase);
+   const a=p.alpha*pulse;
+   if(p.r>1.05)bloom(x,y,p.r*5.8,a*.24,p.warm);
+   ctx.beginPath();
+   ctx.fillStyle=p.warm?'rgba(255,197,164,'+a+')':'rgba(255,224,205,'+a+')';
+   ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fill();
+   if(p.r>1.85)bloom(x,y,p.r*11,a*.12,true);
   }
-
-  function glow(x, y, radius, alpha, warm) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    const color = warm ? '255, 190, 151' : '255, 220, 196';
-    g.addColorStop(0, `rgba(${color}, ${alpha})`);
-    g.addColorStop(.22, `rgba(${color}, ${alpha * .42})`);
-    g.addColorStop(1, `rgba(${color}, 0)`);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  let start = performance.now();
-  function frame(now) {
-    const t = (now - start) / 1000;
-    ctx.clearRect(0, 0, width, height);
-
-    // A very soft veil of light drifting across the particle field.
-    const haze = ctx.createLinearGradient(0, height * .57, width, height * .68);
-    haze.addColorStop(0, 'rgba(255, 205, 177, 0)');
-    haze.addColorStop(.48, 'rgba(255, 199, 164, .025)');
-    haze.addColorStop(1, 'rgba(255, 205, 177, 0)');
-    ctx.fillStyle = haze;
-    ctx.fillRect(0, height * .43, width, height * .36);
-
-    for (const p of particles) {
-      const wave = Math.sin(t * p.speed + p.phase);
-      const x = p.x + Math.sin(t * .16 + p.phase) * p.drift;
-      const y = p.baseY + wave * (1.8 + p.r * 1.7);
-      const pulse = .72 + .28 * Math.sin(t * randless(p.phase) + p.phase);
-      const a = p.alpha * pulse;
-      if (p.r > 1.45) glow(x, y, p.r * 5.5, a * .19, p.warm > .5);
-      ctx.beginPath();
-      ctx.fillStyle = p.warm > .5
-        ? `rgba(255, 192, 157, ${a})`
-        : `rgba(255, 220, 197, ${a})`;
-      ctx.arc(x, y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-      if (p.r > 2.15) {
-        glow(x, y, p.r * 10, a * .12, true);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-  function randless(phase) { return .45 + (Math.sin(phase) + 1) * .16; }
-
-  window.addEventListener('resize', resize, { passive: true });
-  resize();
-  requestAnimationFrame(frame);
+  requestAnimationFrame(draw);
+ }
+ addEventListener('resize',resize,{passive:true});
+ resize();requestAnimationFrame(draw);
 })();
 </script>
 </body>
