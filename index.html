@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111d">
+<title></title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #10111d;
+  }
+  body {
+    display: grid;
+    place-items: center;
+  }
+  .scene {
+    position: relative;
+    width: min(100vw, 177.7778vh);
+    height: min(100vh, 56.25vw);
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse 56% 44% at 13% 4%, rgba(120, 91, 91, .23), transparent 70%),
+      radial-gradient(ellipse 72% 52% at 48% 53%, rgba(27, 28, 39, .58), transparent 76%),
+      linear-gradient(112deg, #22212a 0%, #171722 31%, #10111d 68%, #0d101b 100%);
+  }
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: -12%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(67deg, transparent 0 10%, rgba(255, 220, 205, .10) 16%, rgba(255, 220, 205, .035) 22%, transparent 32%),
+      linear-gradient(76deg, transparent 0 18%, rgba(255, 222, 204, .065) 23%, rgba(255, 222, 204, .018) 31%, transparent 42%),
+      radial-gradient(ellipse 19% 33% at 16% 0%, rgba(255, 208, 190, .34), transparent 78%);
+    filter: blur(18px);
+    opacity: .9;
+  }
+  .scene::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 67% 20% at 34% 88%, rgba(188, 190, 198, .13), transparent 72%),
+      radial-gradient(ellipse 42% 15% at 6% 83%, rgba(173, 174, 185, .09), transparent 75%),
+      linear-gradient(180deg, transparent 55%, rgba(7, 9, 17, .12) 100%);
+    filter: blur(12px);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<main class="scene" aria-label="Animated warm golden particles floating through a dark atmospheric scene">
+  <canvas id="particles"></canvas>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const scene = canvas.parentElement;
+  let width = 0, height = 0, scale = 1, particles = [];
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function resize() {
+    const rect = scene.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const count = Math.round(width * height / 3900);
+    particles = Array.from({ length: count }, () => {
+      const spread = Math.pow(Math.random(), 1.35);
+      return {
+        x: rand(.02, .96) * width,
+        y: height * (.50 + spread * .22),
+        baseY: height * (.50 + spread * .22),
+        r: Math.pow(Math.random(), 2.2) * 2.7 + .28,
+        alpha: rand(.18, .78),
+        phase: rand(0, Math.PI * 2),
+        speed: rand(.12, .62),
+        drift: rand(2, 13),
+        warm: Math.random()
+      };
+    });
+  }
+
+  function glow(x, y, radius, alpha, warm) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    const color = warm ? '255, 190, 151' : '255, 220, 196';
+    g.addColorStop(0, `rgba(${color}, ${alpha})`);
+    g.addColorStop(.22, `rgba(${color}, ${alpha * .42})`);
+    g.addColorStop(1, `rgba(${color}, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  let start = performance.now();
+  function frame(now) {
+    const t = (now - start) / 1000;
+    ctx.clearRect(0, 0, width, height);
+
+    // A very soft veil of light drifting across the particle field.
+    const haze = ctx.createLinearGradient(0, height * .57, width, height * .68);
+    haze.addColorStop(0, 'rgba(255, 205, 177, 0)');
+    haze.addColorStop(.48, 'rgba(255, 199, 164, .025)');
+    haze.addColorStop(1, 'rgba(255, 205, 177, 0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, height * .43, width, height * .36);
+
+    for (const p of particles) {
+      const wave = Math.sin(t * p.speed + p.phase);
+      const x = p.x + Math.sin(t * .16 + p.phase) * p.drift;
+      const y = p.baseY + wave * (1.8 + p.r * 1.7);
+      const pulse = .72 + .28 * Math.sin(t * randless(p.phase) + p.phase);
+      const a = p.alpha * pulse;
+      if (p.r > 1.45) glow(x, y, p.r * 5.5, a * .19, p.warm > .5);
+      ctx.beginPath();
+      ctx.fillStyle = p.warm > .5
+        ? `rgba(255, 192, 157, ${a})`
+        : `rgba(255, 220, 197, ${a})`;
+      ctx.arc(x, y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.r > 2.15) {
+        glow(x, y, p.r * 10, a * .12, true);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  function randless(phase) { return .45 + (Math.sin(phase) + 1) * .16; }
+
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
