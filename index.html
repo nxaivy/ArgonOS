@@ -78,11 +78,11 @@ body {
   font-family:"Plus Jakarta Sans", sans-serif;
   text-align:center;
   opacity:0;
-  transform:scale(.98);
-  transition:opacity .3s ease, transform .3s ease;
+  transform:scale(.9);
+  transition:opacity .25s ease, transform .25s ease;
 }
 #controllerPrompt.visible { opacity:1; transform:scale(1); }
-#controllerPrompt.exiting { opacity:0; transform:scale(.98); }
+#controllerPrompt.exiting { opacity:0; transform:scale(.9); }
 #controllerPrompt p {
   position:absolute;
   top:16cqh;
@@ -187,7 +187,7 @@ function finishControllerPrompt() {
   setTimeout(() => {
     controllerPrompt.style.display = 'none';
     controllerPrompt.classList.remove('exiting');
-  }, 300);
+  }, 250);
 }
 
 function checkControllerButtons() {
