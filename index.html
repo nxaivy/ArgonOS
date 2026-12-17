@@ -150,24 +150,26 @@ function startBoot(withAudio) {
 
       setTimeout(() => {
         warning.style.display = 'flex';
-
-        // Start audio as the warning appears, rather than halfway through its display.
-        if (withAudio) {
-          audio.currentTime = 0;
-          audio.play().catch(() => {});
-        }
-
         requestAnimationFrame(() => {
           requestAnimationFrame(() => warning.classList.add('visible'));
         });
 
+        // Play one second after the warning appears.
+        setTimeout(() => {
+          if (withAudio) {
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+          }
+        }, 1000);
+
+        // Keep the warning on screen for two seconds total.
         setTimeout(() => {
           warning.classList.add('exiting');
           setTimeout(() => {
             warning.style.display = 'none';
             warning.classList.remove('visible', 'exiting');
           }, 450);
-        }, 3000);
+        }, 2000);
       }, 2000);
     }, 15000);
   }, 5000);
