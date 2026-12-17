@@ -44,13 +44,13 @@ body {
   display:none;
   position:absolute;
   inset:0;
-  padding:clamp(24px, 6%, 64px);
+  padding:6cqh;
   align-items:center;
   justify-content:center;
   width:100%;
   color:#fff;
   font-family:"Plus Jakarta Sans", sans-serif;
-  font-size:clamp(11px, 1.35vw, 15px);
+  font-size:clamp(5px, 2.08cqh, 15px);
   font-weight:300;
   line-height:1.55;
   text-align:left;
@@ -60,7 +60,7 @@ body {
 }
 #warning > span {
   display:block;
-  width:min(100%, 900px);
+  width:min(100%, 83.3333cqw);
   margin-inline:auto;
   text-align:left;
 }
@@ -73,31 +73,31 @@ body {
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:22px;
-  padding:24px;
+  gap:3cqh;
+  padding:6cqh;
   color:#fff;
   font-family:"Plus Jakarta Sans", sans-serif;
   text-align:center;
 }
 #audioPrompt p {
   margin:0;
-  font-size:clamp(14px, 1.5vw, 18px);
+  font-size:clamp(6px, 2.5cqh, 18px);
   font-weight:400;
 }
 #promptActions {
   display:flex;
   flex-wrap:wrap;
   justify-content:center;
-  gap:12px;
+  gap:1.7cqh;
 }
 #promptActions button {
-  min-height:42px;
-  padding:0 20px;
+  min-height:5.8cqh;
+  padding:0 3cqw;
   border:1px solid #777;
   border-radius:4px;
   background:transparent;
   color:#fff;
-  font:500 13px "Plus Jakarta Sans", sans-serif;
+  font:500 clamp(5px, 1.8cqh, 13px) "Plus Jakarta Sans", sans-serif;
   cursor:pointer;
 }
 #promptActions button:first-child {
@@ -135,13 +135,11 @@ const audioPrompt = document.getElementById('audioPrompt');
 const allowAudioButton = document.getElementById('allowAudio');
 const muteAudioButton = document.getElementById('muteAudio');
 
-let audioEnabled = false;
 let bootStarted = false;
 
 function startBoot(withAudio) {
   if (bootStarted) return;
   bootStarted = true;
-  audioEnabled = withAudio;
   audioPrompt.remove();
 
   setTimeout(() => {
@@ -152,16 +150,16 @@ function startBoot(withAudio) {
 
       setTimeout(() => {
         warning.style.display = 'flex';
+
+        // Start audio as the warning appears, rather than halfway through its display.
+        if (withAudio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        }
+
         requestAnimationFrame(() => {
           requestAnimationFrame(() => warning.classList.add('visible'));
         });
-
-        setTimeout(() => {
-          if (audioEnabled) {
-            audio.currentTime = 0;
-            audio.play().catch(() => {});
-          }
-        }, 1500);
 
         setTimeout(() => {
           warning.classList.add('exiting');
@@ -176,7 +174,7 @@ function startBoot(withAudio) {
 }
 
 allowAudioButton.addEventListener('click', () => {
-  // Start and pause once inside the user's click gesture to unlock later playback on mobile Safari.
+  // Prime playback within the user's click gesture for mobile browser autoplay rules.
   audio.muted = false;
   audio.currentTime = 0;
   const unlock = audio.play();
