@@ -113,6 +113,36 @@ body {
   transition:opacity .5s cubic-bezier(.16, 1, .3, 1), transform .5s cubic-bezier(.16, 1, .3, 1);
 }
 #userChooser.visible { opacity:1; transform:scale(1); }
+#chooserContent {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7cqh;
+}
+#chooserHeader {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.5cqh;
+  color:#fff;
+  font-family:"Plus Jakarta Sans", sans-serif;
+  text-align:center;
+}
+#chooserHeader h1 {
+  margin:0;
+  font-size:clamp(12px, 4cqh, 29px);
+  font-weight:400;
+}
+#chooserHeader p {
+  margin:0;
+  font-size:clamp(7px, 2.2cqh, 16px);
+  font-weight:300;
+}
+#chooserClock {
+  font-size:clamp(8px, 2.5cqh, 18px);
+  font-weight:300;
+  font-variant-numeric:tabular-nums;
+}
 #userChoices {
   display:flex;
   align-items:flex-start;
@@ -152,7 +182,7 @@ body {
   inset:-6px;
   border-radius:50%;
   padding:3px;
-  background:conic-gradient(from 0deg, #777 0deg, #fff 90deg, #777 180deg, #fff 270deg, #777 360deg);
+  background:linear-gradient(90deg, #454545 0%, #fff 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;
   mask-composite:exclude;
@@ -261,7 +291,13 @@ body {
     <img src="./PSButton.png" alt="PlayStation button">
   </div>
   <section id="userChooser" aria-label="Choose a user">
-    <div id="userChoices">
+    <div id="chooserContent">
+      <header id="chooserHeader">
+        <h1>Welcome to ArgonOS</h1>
+        <p>Who's using this controller?</p>
+        <span id="chooserClock">12:00 AM</span>
+      </header>
+      <div id="userChoices">
       <button class="user-card" id="addUserCard" type="button" aria-label="Add user">
         <span class="user-circle" aria-hidden="true"><svg class="add-symbol" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 8V40M8 24H40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
         <span>Add User</span>
@@ -270,6 +306,7 @@ body {
         <span class="user-circle" aria-hidden="true"></span>
         <span>Your Name</span>
       </button>
+      </div>
     </div>
   </section>
   <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
@@ -286,6 +323,16 @@ const userChooser = document.getElementById('userChooser');
 const addUserCard = document.getElementById('addUserCard');
 const yourUserCard = document.getElementById('yourUserCard');
 const userCards = [addUserCard, yourUserCard];
+const chooserClock = document.getElementById('chooserClock');
+
+function updateChooserClock() {
+  chooserClock.textContent = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit'
+  }).format(new Date());
+}
+updateChooserClock();
+setInterval(updateChooserClock, 1000);
 let selectedUserIndex = 1;
 let chooserAxisHeld = false;
 const chooserDpadHeld = new Map();
