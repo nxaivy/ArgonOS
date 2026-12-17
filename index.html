@@ -103,10 +103,8 @@ body {
   display:none;
   position:absolute;
   inset:0;
-  flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:10cqh;
   color:#fff;
   font-family:"Plus Jakarta Sans", sans-serif;
   text-align:center;
@@ -115,32 +113,6 @@ body {
   transition:opacity .5s cubic-bezier(.16, 1, .3, 1), transform .5s cubic-bezier(.16, 1, .3, 1);
 }
 #userChooser.visible { opacity:1; transform:translateX(0) scale(1); }
-#userChooserTime {
-  position:absolute;
-  top:5cqh;
-  right:5cqw;
-  color:rgba(255,255,255,.82);
-  font-size:clamp(9px, 2.3cqh, 17px);
-  font-weight:300;
-  font-variant-numeric:tabular-nums;
-}
-#userChooserHeading {
-  position:absolute;
-  top:11cqh;
-  left:5cqw;
-  right:5cqw;
-}
-#userChooserHeading h1 {
-  margin:0 0 1.5cqh;
-  font-size:clamp(15px, 4cqh, 30px);
-  font-weight:300;
-}
-#userChooserHeading p {
-  margin:0;
-  color:rgba(255,255,255,.62);
-  font-size:clamp(8px, 2.35cqh, 17px);
-  font-weight:300;
-}
 #userChoices {
   display:flex;
   align-items:flex-start;
@@ -165,14 +137,34 @@ body {
   font:300 clamp(8px, 2.4cqh, 17px) "Plus Jakarta Sans", sans-serif;
   cursor:pointer;
 }
-.user-card:focus-visible .user-circle { outline:2px solid #fff; outline-offset:5px; }
+.user-card:focus,
+.user-card:focus-visible { outline:none; }
 #yourUserCard .user-circle {
   width:min(22cqh, 22cqw, 172px);
-  outline:2px solid rgba(255,255,255,.95);
-  outline-offset:5px;
+  position:relative;
+  overflow:visible;
+  outline:none;
   border:2px solid rgba(0,0,0,.7);
 }
-#addUserCard .user-circle { outline:none; }
+#yourUserCard.selected .user-circle::after {
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  padding:3px;
+  background:conic-gradient(from 0deg, #777 0deg, #fff 90deg, #777 180deg, #fff 270deg, #777 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+  animation:selection-ring-spin 3s linear infinite;
+}
+@keyframes selection-ring-spin {
+  to { transform:rotate(360deg); }
+}
+#addUserCard.selected .user-circle {
+  border-color:rgba(255,255,255,.8);
+}
 .user-circle {
   display:grid;
   width:min(19cqh, 19cqw, 150px);
@@ -269,17 +261,12 @@ body {
     <img src="./PSButton.png" alt="PlayStation button">
   </div>
   <section id="userChooser" aria-label="Choose a user">
-    <time id="userChooserTime" aria-label="Current time">--:--</time>
-    <header id="userChooserHeading">
-      <h1>Welcome to ArgonOS</h1>
-      <p>Who's using this controller?</p>
-    </header>
     <div id="userChoices">
       <button class="user-card" id="addUserCard" type="button" aria-label="Add user">
         <span class="user-circle" aria-hidden="true"><svg class="add-symbol" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 8V40M8 24H40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
         <span>Add User</span>
       </button>
-      <button class="user-card" id="yourUserCard" type="button" aria-label="Continue as Your Name">
+      <button class="user-card selected" id="yourUserCard" type="button" aria-label="Continue as Your Name">
         <span class="user-circle" aria-hidden="true"></span>
         <span>Your Name</span>
       </button>
@@ -296,18 +283,21 @@ const allowAudioButton = document.getElementById('allowAudio');
 const muteAudioButton = document.getElementById('muteAudio');
 const controllerPrompt = document.getElementById('controllerPrompt');
 const userChooser = document.getElementById('userChooser');
-const userChooserTime = document.getElementById('userChooserTime');
+const addUserCard = document.getElementById('addUserCard');
 const yourUserCard = document.getElementById('yourUserCard');
+const userCards = [addUserCard, yourUserCard];
+let selectedUserIndex = 1;
+let chooserAxisHeld = false;
+const chooserDpadHeld = new Map();
 
-function updateUserChooserTime() {
-  userChooserTime.textContent = new Intl.DateTimeFormat(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  }).format(new Date());
+function selectUser(index) {
+  selectedUserIndex = (index + userCards.length) % userCards.length;
+  userCards.forEach((card, i) => card.classList.toggle('selected', i === selectedUserIndex));
 }
-updateUserChooserTime();
-setInterval(updateUserChooserTime, 1000);
+
+userCards.forEach((card, index) => {
+  card.addEventListener('click', () => selectUser(index));
+});
 
 let bootStarted = false;
 let controllerPromptActive = false;
@@ -330,21 +320,37 @@ function finishControllerPrompt() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       userChooser.classList.add('visible');
-      yourUserCard.focus({ preventScroll: true });
+      selectUser(1);
     });
   });
 }
 
 function checkControllerButtons() {
-  if (controllerPromptActive && !notificationSent) {
-    for (const gamepad of navigator.getGamepads()) {
-      if (!gamepad) continue;
-      const psButton = gamepad.buttons[16];
-      const wasPressed = previousGamepadButtons.get(gamepad.index) || false;
-      const isPressed = !!psButton?.pressed;
-      previousGamepadButtons.set(gamepad.index, isPressed);
-      if (isPressed && !wasPressed) finishControllerPrompt();
+  for (const gamepad of navigator.getGamepads()) {
+    if (!gamepad) continue;
+
+    const previous = previousGamepadButtons.get(gamepad.index) || {};
+    const psPressed = !!gamepad.buttons[16]?.pressed;
+    if (controllerPromptActive && psPressed && !previous.ps) finishControllerPrompt();
+
+    if (userChooser.classList.contains('visible')) {
+      const leftPressed = !!gamepad.buttons[14]?.pressed;
+      const rightPressed = !!gamepad.buttons[15]?.pressed;
+      const axisX = gamepad.axes[0] || 0;
+      const direction = leftPressed || axisX < -0.5 ? -1 : rightPressed || axisX > 0.5 ? 1 : 0;
+      const directionHeld = chooserDpadHeld.get(gamepad.index) || false;
+
+      if (direction && !directionHeld) selectUser(selectedUserIndex + direction);
+      chooserDpadHeld.set(gamepad.index, !!direction);
+
+      const confirmPressed = !!gamepad.buttons[0]?.pressed;
+      if (confirmPressed && !previous.confirm) userCards[selectedUserIndex].click();
     }
+
+    previousGamepadButtons.set(gamepad.index, {
+      ps: psPressed,
+      confirm: !!gamepad.buttons[0]?.pressed
+    });
   }
   requestAnimationFrame(checkControllerButtons);
 }
@@ -354,6 +360,16 @@ window.addEventListener("keydown", (event) => {
   if (controllerPromptActive && event.key === "Enter" && !event.repeat) {
     event.preventDefault();
     finishControllerPrompt();
+    return;
+  }
+
+  if (!userChooser.classList.contains('visible') || event.repeat) return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    selectUser(selectedUserIndex + (event.key === "ArrowLeft" ? -1 : 1));
+  } else if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    userCards[selectedUserIndex].click();
   }
 });
 
