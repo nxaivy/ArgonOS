@@ -66,6 +66,37 @@ body {
 }
 #warning.visible { opacity:1; transform:scale(1); }
 #warning.exiting { opacity:0; }
+#controllerPrompt {
+  display:none;
+  position:absolute;
+  inset:0;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5cqh;
+  color:#fff;
+  font-family:"Plus Jakarta Sans", sans-serif;
+  text-align:center;
+  opacity:0;
+  transform:scale(.98);
+  transition:opacity .3s ease, transform .3s ease;
+}
+#controllerPrompt.visible { opacity:1; transform:scale(1); }
+#controllerPrompt p {
+  position:absolute;
+  top:16cqh;
+  left:6cqw;
+  right:6cqw;
+  margin:0;
+  font-size:clamp(6px, 2.5cqh, 18px);
+  font-weight:400;
+}
+#controllerPrompt img {
+  display:block;
+  width:min(18cqh, 18cqw, 130px);
+  height:auto;
+  object-fit:contain;
+}
 #audioPrompt {
   position:absolute;
   inset:0;
@@ -110,7 +141,7 @@ body {
   outline-offset:4px;
 }
 @media (prefers-reduced-motion:reduce) {
-  #warning { transition:none; }
+  #warning, #controllerPrompt { transition:none; }
 }
 </style>
 </head>
@@ -125,6 +156,10 @@ body {
   </section>
   <div id="square"></div>
   <audio id="startupAudio" src="./Startup.mp3" preload="auto"></audio>
+  <div id="controllerPrompt" aria-live="polite">
+    <p>Press the PS button on your controller</p>
+    <img src="./PSButton.png" alt="PlayStation button">
+  </div>
   <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
 </main>
 <script>
@@ -134,8 +169,52 @@ const audio = document.getElementById('startupAudio');
 const audioPrompt = document.getElementById('audioPrompt');
 const allowAudioButton = document.getElementById('allowAudio');
 const muteAudioButton = document.getElementById('muteAudio');
+const controllerPrompt = document.getElementById('controllerPrompt');
 
 let bootStarted = false;
+let controllerPromptActive = false;
+let notificationSent = false;
+const previousGamepadButtons = new Map();
+
+function notifyGotIt() {
+  if (notificationSent) return;
+  notificationSent = true;
+
+  if (!("Notification" in window)) return;
+  const showNotification = () => {
+    if (Notification.permission === "granted") {
+      new Notification("got it");
+    }
+  };
+
+  if (Notification.permission === "granted") {
+    showNotification();
+  } else if (Notification.permission === "default") {
+    Notification.requestPermission().then(showNotification).catch(() => {});
+  }
+}
+
+function checkControllerButtons() {
+  if (controllerPromptActive && !notificationSent) {
+    for (const gamepad of navigator.getGamepads()) {
+      if (!gamepad) continue;
+      const psButton = gamepad.buttons[16];
+      const wasPressed = previousGamepadButtons.get(gamepad.index) || false;
+      const isPressed = !!psButton?.pressed;
+      previousGamepadButtons.set(gamepad.index, isPressed);
+      if (isPressed && !wasPressed) notifyGotIt();
+    }
+  }
+  requestAnimationFrame(checkControllerButtons);
+}
+requestAnimationFrame(checkControllerButtons);
+
+window.addEventListener("keydown", (event) => {
+  if (controllerPromptActive && event.key === "Enter" && !event.repeat) {
+    event.preventDefault();
+    notifyGotIt();
+  }
+});
 
 function startBoot(withAudio) {
   if (bootStarted) return;
@@ -170,6 +249,16 @@ function startBoot(withAudio) {
             warning.classList.remove('visible', 'exiting');
           }, 300);
         }, 2000);
+
+        // Show the controller prompt four seconds after music starts.
+        // This also keeps the sequence working when audio is muted.
+        setTimeout(() => {
+          controllerPrompt.style.display = 'flex';
+          controllerPromptActive = true;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => controllerPrompt.classList.add('visible'));
+          });
+        }, 5000);
       }, 2000);
     }, 15000);
   }, 5000);
