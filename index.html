@@ -41,6 +41,7 @@ html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#000
 </head>
 <body>
 <div id="square"></div>
+<audio id="startupAudio" src="./startup.mp3" preload="auto"></audio>
 <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
 <script>
 const square = document.getElementById('square');
@@ -55,6 +56,10 @@ setTimeout(() => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => warning.classList.add('visible'));
       });
+      setTimeout(() => {
+        const audio = document.getElementById('startupAudio');
+        audio.play().catch(() => {});
+      }, 1500);
       setTimeout(() => {
         warning.classList.add('exiting');
         setTimeout(() => {
