@@ -28,12 +28,13 @@ body {
   aspect-ratio:16 / 9;
   overflow:hidden;
   background:#000;
+  container-type:size;
 }
 #square {
   display:none;
   position:absolute;
-  width:200px;
-  height:200px;
+  width:min(27.7778cqh, 27.7778cqw, 200px);
+  aspect-ratio:1;
   left:50%;
   top:50%;
   transform:translate(-50%,-50%);
@@ -65,6 +66,49 @@ body {
 }
 #warning.visible { opacity:1; transform:scale(1); }
 #warning.exiting { opacity:0; }
+#audioPrompt {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  padding:24px;
+  color:#fff;
+  font-family:"Plus Jakarta Sans", sans-serif;
+  text-align:center;
+}
+#audioPrompt p {
+  margin:0;
+  font-size:clamp(14px, 1.5vw, 18px);
+  font-weight:400;
+}
+#promptActions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:12px;
+}
+#promptActions button {
+  min-height:42px;
+  padding:0 20px;
+  border:1px solid #777;
+  border-radius:4px;
+  background:transparent;
+  color:#fff;
+  font:500 13px "Plus Jakarta Sans", sans-serif;
+  cursor:pointer;
+}
+#promptActions button:first-child {
+  border-color:#fff;
+  background:#fff;
+  color:#000;
+}
+#promptActions button:focus-visible {
+  outline:2px solid #fff;
+  outline-offset:4px;
+}
 @media (prefers-reduced-motion:reduce) {
   #warning { transition:none; }
 }
@@ -72,79 +116,86 @@ body {
 </head>
 <body>
 <main id="stage">
+  <section id="audioPrompt" aria-label="Audio permission">
+    <p>Would you like to allow audio?</p>
+    <div id="promptActions">
+      <button id="allowAudio" type="button">Allow audio</button>
+      <button id="muteAudio" type="button">Continue muted</button>
+    </div>
+  </section>
   <div id="square"></div>
-  <audio id="startupAudio" src="./Startup.mp3" preload="auto" muted></audio>
+  <audio id="startupAudio" src="./Startup.mp3" preload="auto"></audio>
   <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
 </main>
 <script>
 const square = document.getElementById('square');
 const warning = document.getElementById('warning');
 const audio = document.getElementById('startupAudio');
+const audioPrompt = document.getElementById('audioPrompt');
+const allowAudioButton = document.getElementById('allowAudio');
+const muteAudioButton = document.getElementById('muteAudio');
 
-let audioUnlocked = false;
-let audioDue = false;
-let audioStarted = false;
+let audioEnabled = false;
+let bootStarted = false;
 
-function playStartupAudio() {
-  if (audioStarted || !audioUnlocked || !audioDue) return;
-  audioStarted = true;
-  audio.muted = false;
-  audio.currentTime = 0;
-  audio.play().catch(() => {
-    audioStarted = false;
-  });
-}
-
-function unlockAudio() {
-  if (audioUnlocked) return;
-
-  // Muted playback inside a user gesture unlocks later audible playback on mobile browsers.
-  audio.muted = true;
-  const unlockAttempt = audio.play();
-
-  if (unlockAttempt && typeof unlockAttempt.then === 'function') {
-    unlockAttempt.then(() => {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = false;
-      audioUnlocked = true;
-      playStartupAudio();
-    }).catch(() => {
-      audio.muted = false;
-    });
-  }
-}
-
-document.addEventListener('pointerdown', unlockAudio, { once:true });
-document.addEventListener('keydown', unlockAudio, { once:true });
-
-setTimeout(() => {
-  square.style.display = 'block';
+function startBoot(withAudio) {
+  if (bootStarted) return;
+  bootStarted = true;
+  audioEnabled = withAudio;
+  audioPrompt.remove();
 
   setTimeout(() => {
-    square.style.display = 'none';
+    square.style.display = 'block';
 
     setTimeout(() => {
-      warning.style.display = 'flex';
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => warning.classList.add('visible'));
-      });
+      square.style.display = 'none';
 
       setTimeout(() => {
-        audioDue = true;
-        playStartupAudio();
-      }, 1500);
+        warning.style.display = 'flex';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => warning.classList.add('visible'));
+        });
 
-      setTimeout(() => {
-        warning.classList.add('exiting');
         setTimeout(() => {
-          warning.style.display = 'none';
-          warning.classList.remove('visible', 'exiting');
-        }, 450);
-      }, 3000);
-    }, 2000);
-  }, 15000);
-}, 5000);
+          if (audioEnabled) {
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+          }
+        }, 1500);
+
+        setTimeout(() => {
+          warning.classList.add('exiting');
+          setTimeout(() => {
+            warning.style.display = 'none';
+            warning.classList.remove('visible', 'exiting');
+          }, 450);
+        }, 3000);
+      }, 2000);
+    }, 15000);
+  }, 5000);
+}
+
+allowAudioButton.addEventListener('click', () => {
+  // Start and pause once inside the user's click gesture to unlock later playback on mobile Safari.
+  audio.muted = false;
+  audio.currentTime = 0;
+  const unlock = audio.play();
+
+  if (unlock && typeof unlock.then === 'function') {
+    unlock.then(() => {
+      audio.pause();
+      audio.currentTime = 0;
+      startBoot(true);
+    }).catch(() => {
+      startBoot(false);
+    });
+  } else {
+    audio.pause();
+    startBoot(true);
+  }
+});
+
+muteAudioButton.addEventListener('click', () => startBoot(false));
 </script>
 </body>
 </html>
