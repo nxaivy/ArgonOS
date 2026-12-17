@@ -82,6 +82,7 @@ body {
   transition:opacity .3s ease, transform .3s ease;
 }
 #controllerPrompt.visible { opacity:1; transform:scale(1); }
+#controllerPrompt.exiting { opacity:0; transform:scale(.98); }
 #controllerPrompt p {
   position:absolute;
   top:16cqh;
@@ -176,22 +177,17 @@ let controllerPromptActive = false;
 let notificationSent = false;
 const previousGamepadButtons = new Map();
 
-function notifyGotIt() {
-  if (notificationSent) return;
+function finishControllerPrompt() {
+  if (!controllerPromptActive) return;
+  controllerPromptActive = false;
   notificationSent = true;
+  controllerPrompt.classList.remove('visible');
+  controllerPrompt.classList.add('exiting');
 
-  if (!("Notification" in window)) return;
-  const showNotification = () => {
-    if (Notification.permission === "granted") {
-      new Notification("got it");
-    }
-  };
-
-  if (Notification.permission === "granted") {
-    showNotification();
-  } else if (Notification.permission === "default") {
-    Notification.requestPermission().then(showNotification).catch(() => {});
-  }
+  setTimeout(() => {
+    controllerPrompt.style.display = 'none';
+    controllerPrompt.classList.remove('exiting');
+  }, 300);
 }
 
 function checkControllerButtons() {
@@ -202,7 +198,7 @@ function checkControllerButtons() {
       const wasPressed = previousGamepadButtons.get(gamepad.index) || false;
       const isPressed = !!psButton?.pressed;
       previousGamepadButtons.set(gamepad.index, isPressed);
-      if (isPressed && !wasPressed) notifyGotIt();
+      if (isPressed && !wasPressed) finishControllerPrompt();
     }
   }
   requestAnimationFrame(checkControllerButtons);
@@ -212,7 +208,7 @@ requestAnimationFrame(checkControllerButtons);
 window.addEventListener("keydown", (event) => {
   if (controllerPromptActive && event.key === "Enter" && !event.repeat) {
     event.preventDefault();
-    notifyGotIt();
+    finishControllerPrompt();
   }
 });
 
