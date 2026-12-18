@@ -243,11 +243,12 @@ body {
   to { transform:rotate(360deg); }
 }
 #addUserCard .user-circle {
-  background:rgba(92,96,104,.28);
+  background:rgba(82,86,94,.24);
   border-color:transparent;
 }
-#addUserCard.selected .user-circle {
-  background:rgba(92,96,104,.38);
+#addUserCard.selected .user-circle,
+#addUserCard:hover .user-circle {
+  background:rgba(82,86,94,.34);
   border-color:transparent;
 }
 .user-card .user-circle { flex:none; }
@@ -809,6 +810,10 @@ function selectUser(index) {
   userChooser.classList.remove('power-selected');
 }
 
+function returnToUserList() {
+  userChooser.classList.remove('power-selected');
+}
+
 chooserPower.addEventListener('click', () => {
   userChooser.classList.add('power-selected');
 });
@@ -828,7 +833,7 @@ document.querySelectorAll('#virtualController [data-control]').forEach((button) 
       chooserPower.click();
     }
     if (control === 'up' && userChooser.classList.contains('visible')) {
-      userChooser.classList.remove('power-selected');
+      returnToUserList();
     }
     if (control === 'confirm' && userChooser.classList.contains('visible')) {
       userCards[selectedUserIndex].click();
@@ -877,14 +882,15 @@ function checkControllerButtons() {
       const upPressed = !!gamepad.buttons[12]?.pressed;
       const axisX = gamepad.axes[0] || 0;
       const axisY = gamepad.axes[1] || 0;
+      const secondaryAxisY = gamepad.axes[3] || 0;
       const direction = leftPressed || axisX < -0.5 ? -1 : rightPressed || axisX > 0.5 ? 1 : 0;
       const directionHeld = chooserDpadHeld.get(gamepad.index) || false;
       const downHeld = chooserDownHeld.get(gamepad.index) || false;
       const upHeld = chooserUpHeld.get(gamepad.index) || false;
 
       if (direction && !directionHeld) selectUser(selectedUserIndex + direction);
-      if (upPressed || axisY < -0.5) {
-        if (!upHeld) userChooser.classList.remove('power-selected');
+      if (upPressed || axisY < -0.5 || secondaryAxisY < -0.5) {
+        if (!upHeld) returnToUserList();
         chooserUpHeld.set(gamepad.index, true);
       } else {
         chooserUpHeld.set(gamepad.index, false);
@@ -917,14 +923,15 @@ window.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (!userChooser.classList.contains('visible') || event.repeat) return;
-  if (event.key === "ArrowDown") {
+  if (!userChooser.classList.contains('visible')) return;
+  if (event.key === "ArrowDown" || event.code === "ArrowDown" || event.keyCode === 40) {
+    if (event.repeat) return;
     event.preventDefault();
     chooserPower.click();
-  } else if (event.key === "ArrowUp") {
+  } else if (event.key === "ArrowUp" || event.code === "ArrowUp" || event.keyCode === 38) {
     event.preventDefault();
-    userChooser.classList.remove('power-selected');
-  } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    returnToUserList();
+  } else if (!event.repeat && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     event.preventDefault();
     selectUser(selectedUserIndex + (event.key === "ArrowLeft" ? -1 : 1));
   } else if (event.key === "Enter" || event.key === " ") {
