@@ -145,19 +145,24 @@ body {
   font-variant-numeric:tabular-nums;
 }
 #userChoices {
+  position:absolute;
+  left:50%;
+  top:51%;
   display:flex;
-  align-items:flex-start;
+  align-items:center;
   justify-content:center;
-  gap:5cqw;
-  transform:none;
+  gap:clamp(24px,5cqw,96px);
+  width:max-content;
+  transform:translate(-50%,-50%);
 }
 .user-card {
   display:flex;
-  width:min(22cqw, 190px);
-  min-width:110px;
+  width:clamp(104px,22cqw,210px);
+  min-width:0;
+  flex:0 0 auto;
   flex-direction:column;
   align-items:center;
-  gap:2cqh;
+  gap:1.5cqh;
   padding:0;
   border:0;
   border-radius:0;
@@ -165,21 +170,28 @@ body {
   color:#fff;
   font:300 clamp(8px, 2.4cqh, 17px) "Plus Jakarta Sans", sans-serif;
   cursor:pointer;
-  transform:scale(.78);
-  transition:transform .38s cubic-bezier(.22, 1, .36, 1);
+  transform:scale(.82);
+  transition:transform .42s cubic-bezier(.22, 1, .36, 1);
   transform-origin:center center;
 }
 .user-card.selected { transform:scale(1.12); }
 .user-card:focus,
 .user-card:focus-visible { outline:none; }
-#yourUserCard .user-circle {
-  width:min(22cqh, 22cqw, 172px);
+.user-circle {
   position:relative;
+  display:grid;
+  width:clamp(76px,22cqh,172px);
+  aspect-ratio:1;
+  place-items:center;
   overflow:visible;
   outline:none;
-  border:2px solid rgba(0,0,0,.7);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:50%;
+  background:rgba(150,150,150,.24);
+  color:#fff;
+  transition:background .25s ease,border-color .25s ease;
 }
- .user-card.selected .user-circle::after {
+.user-card.selected .user-circle::after {
   content:"";
   position:absolute;
   inset:-6px;
@@ -203,70 +215,58 @@ body {
   background:rgba(145,150,162,.62);
   border-color:rgba(255,255,255,.9);
 }
-.user-circle {
-  position:relative;
-  overflow:visible;
-  display:grid;
-  width:min(19cqh, 19cqw, 150px);
-  aspect-ratio:1;
-  place-items:center;
-  overflow:visible;
-  border:1px solid rgba(255,255,255,.22);
-  border-radius:50%;
-  background:rgba(150,150,150,.24);
-  color:#fff;
-  transition:background .2s ease, border-color .2s ease;
-}
+.user-card .user-circle { flex:none; }
 .user-card:hover .user-circle {
   background:rgba(170,170,170,.32);
   border-color:rgba(255,255,255,.55);
 }
 #yourUserCard {
   opacity:0;
-  transition:opacity .5s cubic-bezier(.16, 1, .3, 1), transform .38s cubic-bezier(.22, 1, .36, 1);
+  transition:opacity .5s cubic-bezier(.16, 1, .3, 1), transform .42s cubic-bezier(.22, 1, .36, 1);
   transition-delay:.06s;
 }
 #userChooser.visible #yourUserCard { opacity:1; }
-#playerNumber {
-  display:none;
-  margin-bottom:1cqh;
+.player-number {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  height:clamp(26px,4.2cqh,38px);
+  margin:0;
   color:#fff;
   font-size:clamp(7px,1.6cqh,12px);
   line-height:1;
+  opacity:0;
+  transform:translateY(5px);
+  transition:opacity .25s ease,transform .42s cubic-bezier(.22, 1, .36, 1);
 }
-.user-card.selected #playerNumber { display:block; }
+.user-card.selected .player-number { opacity:1; transform:translateY(0); }
 #playerNumber svg, #addPlayerNumber svg {
   display:block;
   width:clamp(20px,3.5cqh,28px);
   height:clamp(20px,3.5cqh,28px);
-  margin:0 auto;
+  margin:2px auto 0;
   fill:currentColor;
 }
-.player-number {
-  display:none;
-  margin-bottom:1cqh;
-  color:#fff;
-  font-size:clamp(7px,1.6cqh,12px);
-  line-height:1;
-}
-.user-card.selected .player-number { display:block; }
 #userOptions {
   display:flex;
   align-items:center;
   justify-content:center;
   gap:.7cqw;
-  margin-top:1.5cqh;
+  height:clamp(18px,3cqh,26px);
+  margin:0;
   color:rgba(255,255,255,.9);
   font-size:clamp(7px,1.8cqh,13px);
   font-weight:500;
   opacity:0;
   transform:translateY(-5px);
-  transition:opacity .22s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+  transition:opacity .25s ease, transform .42s cubic-bezier(.22, 1, .36, 1);
 }
 #yourUserCard.selected #userOptions {
   opacity:1;
   transform:translateY(0);
 }
+#addUserCard #userOptions { display:none; }
 #userOptions svg {
   width:clamp(14px,2.6cqh,20px);
   height:clamp(14px,2.6cqh,20px);
@@ -464,15 +464,27 @@ body {
 @media (max-width:700px), (pointer:coarse) {
   /* Keep the chooser visually compact on narrow, portrait screens. */
   #chooserHeader {
+    left:0;
+    right:0;
+    width:100%;
+    text-align:center;
     transform:scale(.82);
-    transform-origin:top left;
+    transform-origin:top center;
   }
   #chooserClock {
     transform:scale(.82);
     transform-origin:top right;
   }
   #userChoices {
-    transform:scale(.82);
+    top:51%;
+    gap:clamp(14px,5cqw,34px);
+    transform:translate(-50%,-50%) scale(.82);
+  }
+  .user-card {
+    width:clamp(92px,22cqw,150px);
+  }
+  .user-circle {
+    width:clamp(68px,22cqh,120px);
   }
   .user-card {
     width:18cqw;
