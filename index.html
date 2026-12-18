@@ -212,7 +212,7 @@ body {
   place-items:center;
   overflow:visible;
   outline:none;
-  border:1px solid rgba(255,255,255,.22);
+  border:0;
   border-radius:50%;
   background:rgba(150,150,150,.24);
   color:#fff;
@@ -236,16 +236,16 @@ body {
 }
 #addUserCard .user-circle {
   background:rgba(115,120,132,.48);
-  border-color:rgba(255,255,255,.16);
+  border-color:transparent;
 }
 #addUserCard.selected .user-circle {
   background:rgba(145,150,162,.62);
-  border-color:rgba(255,255,255,.9);
+  border-color:transparent;
 }
 .user-card .user-circle { flex:none; }
 .user-card:hover .user-circle {
   background:rgba(170,170,170,.32);
-  border-color:rgba(255,255,255,.55);
+  border-color:transparent;
 }
 #yourUserCard {
   opacity:.62;
@@ -321,6 +321,8 @@ body {
   max-width:54px;
   max-height:54px;
   border:0;
+  outline:none;
+  box-shadow:none;
   border-radius:50%;
   background:rgba(255,255,255,.12);
   color:#fff;
