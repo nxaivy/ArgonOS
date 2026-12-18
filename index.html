@@ -30,6 +30,16 @@ body {
   flex:none;
   overflow:hidden;
   background:#000;
+}
+#desktopScreen {
+  position:absolute;
+  left:0;
+  top:0;
+  width:1920px;
+  height:1080px;
+  overflow:hidden;
+  transform:scale(var(--screen-scale, 1));
+  transform-origin:top left;
   container-type:size;
 }
 #square {
@@ -403,6 +413,19 @@ body {
   -webkit-tap-highlight-color:transparent;
 }
 .vc-button:active { background:rgba(255,255,255,.32); transform:scale(.92); }
+.vc-button svg {
+  display:block;
+  width:58%;
+  height:58%;
+  fill:currentColor;
+  stroke:none;
+  pointer-events:none;
+}
+.vc-center .vc-button svg {
+  width:64%;
+  height:64%;
+  fill:currentColor;
+}
 .vc-dpad,.vc-face {
   position:absolute;
   bottom:9%;
@@ -467,6 +490,7 @@ body {
 </head>
 <body>
 <main id="stage">
+  <div id="desktopScreen">
   <section id="audioPrompt" aria-label="Audio permission">
     <p>Would you like to allow audio?</p>
     <div id="promptActions">
@@ -504,6 +528,7 @@ body {
   </section>
 
   <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
+  </div>
 </main>
 <section id="virtualController" aria-label="Virtual PlayStation controller">
   <div class="vc-dpad" aria-label="Directional buttons">
@@ -528,6 +553,22 @@ body {
 </section>
 
 <script>
+const stageFrame = document.getElementById('stage');
+const desktopScreen = document.getElementById('desktopScreen');
+const EMULATED_WIDTH = 1920;
+const EMULATED_HEIGHT = 1080;
+
+function fitEmulatedScreen() {
+  const scale = Math.min(
+    1,
+    stageFrame.clientWidth / EMULATED_WIDTH,
+    stageFrame.clientHeight / EMULATED_HEIGHT
+  );
+  desktopScreen.style.setProperty('--screen-scale', String(scale));
+}
+fitEmulatedScreen();
+new ResizeObserver(fitEmulatedScreen).observe(stageFrame);
+
 const square = document.getElementById('square');
 const warning = document.getElementById('warning');
 const audio = document.getElementById('startupAudio');
