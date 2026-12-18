@@ -304,6 +304,22 @@ body {
   -webkit-tap-highlight-color:transparent;
 }
 .vc-button:active { background:rgba(255,255,255,.32); transform:scale(.92); }
+.vc-button svg {
+  display:block;
+  width:58%;
+  height:58%;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.vc-center .vc-button svg {
+  width:64%;
+  height:64%;
+}
+
 .vc-dpad,.vc-face {
   position:absolute;
   bottom:9%;
@@ -365,6 +381,14 @@ body {
     width:18cqw;
     min-width:0;
   }
+  #yourUserCard .user-circle {
+    border-width:1px;
+  }
+  #yourUserCard.selected .user-circle::after {
+    inset:-2px;
+    padding:1.5px;
+    background:linear-gradient(90deg, #333 0%, #aaa 100%);
+  }
   body {
     display:flex;
     flex-direction:column;
@@ -422,20 +446,20 @@ body {
 </main>
 <section id="virtualController" aria-label="Virtual PlayStation controller">
   <div class="vc-dpad" aria-label="Directional buttons">
-    <button class="vc-button vc-up" type="button" aria-label="Up">⌃</button>
-    <button class="vc-button vc-down" type="button" aria-label="Down">⌄</button>
-    <button class="vc-button vc-left" type="button" data-control="left" aria-label="Left">‹</button>
-    <button class="vc-button vc-right" type="button" data-control="right" aria-label="Right">›</button>
+    <button class="vc-button vc-up" type="button" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-8 7 8" /></svg></button>
+    <button class="vc-button vc-down" type="button" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 8 7-8" /></svg></button>
+    <button class="vc-button vc-left" type="button" data-control="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-8 7 8 7" /></svg></button>
+    <button class="vc-button vc-right" type="button" data-control="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 8 7-8 7" /></svg></button>
   </div>
   <div class="vc-face" aria-label="Action buttons">
-    <button class="vc-button vc-triangle" type="button" aria-label="Triangle">△</button>
-    <button class="vc-button vc-square" type="button" aria-label="Square">□</button>
-    <button class="vc-button vc-circle" type="button" aria-label="Circle">○</button>
-    <button class="vc-button vc-cross" type="button" data-control="confirm" aria-label="Cross, confirm">×</button>
+    <button class="vc-button vc-triangle" type="button" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 20H3L12 4Z" /></svg></button>
+    <button class="vc-button vc-square" type="button" aria-label="Square"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" /></svg></button>
+    <button class="vc-button vc-circle" type="button" aria-label="Circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /></svg></button>
+    <button class="vc-button vc-cross" type="button" data-control="confirm" aria-label="Cross, confirm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
   </div>
   <div class="vc-center">
-    <button class="vc-button" type="button" aria-label="Share">SHARE</button>
-    <button class="vc-button" type="button" aria-label="Options">OPTIONS</button>
+    <button class="vc-button" type="button" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.3 10.8 7.4-4.5M8.3 13.2l7.4 4.5" /></svg></button>
+    <button class="vc-button" type="button" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
   </div>
   <button class="vc-button vc-ps" type="button" data-control="ps" aria-label="PlayStation button">
     <img src="./PSButton.png" alt="">
