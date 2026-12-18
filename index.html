@@ -192,7 +192,9 @@ body {
   opacity:0;
 }
 #userChooser.visible #addUserCard,
-#userChooser.visible #yourUserCard { opacity:1; }
+#userChooser.visible #yourUserCard { opacity:.62; }
+#userChooser.visible #addUserCard.selected,
+#userChooser.visible #yourUserCard.selected { opacity:1; }
 #yourUserCard { transform:translate(calc(-50% + clamp(150px,18cqw,250px)),-50%) scale(.90); }
 #addUserCard.selected,
 #yourUserCard.selected { transform:translate(-50%,-50%) scale(1.08); }
