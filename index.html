@@ -274,64 +274,73 @@ body {
 }
 #virtualController {
   display:none;
-  width:min(92vw, 430px);
-  height:clamp(150px, 24vh, 205px);
-  flex:none;
-  position:relative;
-  margin:10px auto 14px;
-  color:#d9dce2;
+  position:absolute;
+  inset:0;
+  pointer-events:none;
   touch-action:none;
   user-select:none;
   -webkit-user-select:none;
-}
-#virtualController .pad-shell {
-  position:absolute;
-  inset:8% 3% 4%;
-  border:1px solid #3c4048;
-  border-radius:48% 48% 42% 42% / 55% 55% 42% 42%;
-  background:linear-gradient(160deg,#30343b,#17191e 58%,#101216);
-  box-shadow:inset 0 2px 5px #ffffff12, 0 9px 22px #000b;
 }
 .vc-button {
   position:absolute;
   display:grid;
   place-items:center;
-  border:1px solid #555b65;
-  border-radius:50%;
-  background:linear-gradient(145deg,#343941,#171a20);
-  color:#e5e7eb;
-  box-shadow:0 3px 5px #0009,inset 0 1px 1px #ffffff18;
-  font:500 14px "Plus Jakarta Sans",sans-serif;
+  width:min(6.2cqh, 6.2cqw, 46px);
+  aspect-ratio:1;
   padding:0;
-  -webkit-tap-highlight-color:transparent;
+  border:1px solid rgba(255,255,255,.48);
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  color:#fff;
+  font:400 min(3.5cqh, 3.5cqw, 24px) "Plus Jakarta Sans",sans-serif;
+  line-height:1;
+  pointer-events:auto;
   touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
-.vc-button:active { transform:scale(.94); background:#454b55; }
-.vc-dpad { position:absolute; left:13%; top:27%; width:82px; height:82px; }
-.vc-dpad button { width:29px;height:29px;border-radius:6px;font-size:17px; }
-.vc-up { left:27px;top:0; }
-.vc-down { left:27px;bottom:0; }
-.vc-left { left:0;top:27px; }
-.vc-right { right:0;top:27px; }
-.vc-stick { position:absolute; width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555b65,#242830 65%,#111318);border:1px solid #555b65;box-shadow:inset 0 2px 5px #000a,0 2px 3px #0008; }
-.vc-stick.left { left:31%;bottom:13%; }
-.vc-stick.right { right:31%;bottom:13%; }
-.vc-face { position:absolute;right:12%;top:22%;width:88px;height:88px; }
-.vc-face button { width:29px;height:29px;font-size:14px;font-weight:600; }
-.vc-triangle { left:29px;top:0;color:#75c58a; }
-.vc-cross { left:29px;bottom:0;color:#8eb8ff; }
-.vc-square { left:0;top:29px;color:#e6a0df; }
-.vc-circle { right:0;top:29px;color:#ee8e98; }
-.vc-center { position:absolute;left:50%;top:26%;transform:translateX(-50%);display:flex;align-items:center;gap:13px; }
-.vc-center button { position:relative;width:27px;height:15px;border-radius:5px;font-size:7px;letter-spacing:.02em; }
-.vc-ps { position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:31px;height:31px;border:1px solid #626a77;background:radial-gradient(circle,#424954,#20242b);font-size:13px; }
-.vc-brand { position:absolute;left:50%;bottom:10%;transform:translateX(-50%);font:500 7px "Plus Jakarta Sans",sans-serif;letter-spacing:.18em;color:#858b96; }
-@media (max-width:700px), (pointer:coarse) {
-  html,body { min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto; }
-  body { display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom); }
-  #stage { flex:none;width:min(100vw,177.7778vh);height:auto;aspect-ratio:16/9; }
-  #virtualController { display:block; }
+.vc-button:active { background:rgba(255,255,255,.32); transform:scale(.92); }
+.vc-dpad,.vc-face {
+  position:absolute;
+  bottom:9%;
+  width:min(19cqw,145px);
+  height:min(19cqw,145px);
 }
+.vc-dpad { left:8%; }
+.vc-face { right:8%; }
+.vc-dpad .vc-button { width:31%; border-radius:22%; font-size:min(5cqh,5cqw,30px); }
+.vc-up { left:34.5%; top:0; }
+.vc-down { left:34.5%; bottom:0; }
+.vc-left { left:0; top:34.5%; }
+.vc-right { right:0; top:34.5%; }
+.vc-face .vc-button { font-size:min(4cqh,4cqw,27px); }
+.vc-triangle { left:34.5%; top:0; }
+.vc-cross { left:34.5%; bottom:0; }
+.vc-square { left:0; top:34.5%; }
+.vc-circle { right:0; top:34.5%; }
+.vc-center {
+  position:absolute;
+  left:50%;
+  bottom:17%;
+  display:flex;
+  align-items:center;
+  gap:min(5cqw,36px);
+  transform:translateX(-50%);
+}
+.vc-center .vc-button {
+  position:relative;
+  width:min(5cqh,5cqw,36px);
+  font-size:min(1.5cqh,1.5cqw,10px);
+  border-radius:30%;
+}
+.vc-ps {
+  left:50%;
+  bottom:6%;
+  width:min(5.8cqh,5.8cqw,42px);
+  transform:translateX(-50%);
+  padding:20%;
+}
+.vc-ps img { display:block; width:100%; height:100%; object-fit:contain; }
+@media (max-width:700px), (pointer:coarse) { #virtualController { display:block; } }
 </style>
 </head>
 <body>
@@ -366,18 +375,13 @@ body {
       </button>
     </div>
   </section>
-  <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
-</main>
-<section id="virtualController" aria-label="Virtual PlayStation 4 controller">
-  <div class="pad-shell" aria-hidden="true"></div>
-  <div class="vc-dpad" aria-label="Directional pad">
+<section id="virtualController" aria-label="Virtual PlayStation controller">
+  <div class="vc-dpad" aria-label="Directional buttons">
     <button class="vc-button vc-up" type="button" aria-label="Up">⌃</button>
     <button class="vc-button vc-down" type="button" aria-label="Down">⌄</button>
     <button class="vc-button vc-left" type="button" data-control="left" aria-label="Left">‹</button>
     <button class="vc-button vc-right" type="button" data-control="right" aria-label="Right">›</button>
   </div>
-  <div class="vc-stick left" aria-hidden="true"></div>
-  <div class="vc-stick right" aria-hidden="true"></div>
   <div class="vc-face" aria-label="Action buttons">
     <button class="vc-button vc-triangle" type="button" aria-label="Triangle">△</button>
     <button class="vc-button vc-square" type="button" aria-label="Square">□</button>
@@ -388,9 +392,13 @@ body {
     <button class="vc-button" type="button" aria-label="Share">SHARE</button>
     <button class="vc-button" type="button" aria-label="Options">OPTIONS</button>
   </div>
-  <button class="vc-button vc-ps" type="button" data-control="ps" aria-label="PlayStation button">✦</button>
-  <span class="vc-brand" aria-hidden="true">DUALSHOCK 4</span>
+  <button class="vc-button vc-ps" type="button" data-control="ps" aria-label="PlayStation button">
+    <img src="./PSButton.png" alt="">
+  </button>
 </section>
+  <div id="warning"><span>PHOTOSENSITIVITY WARNING: IF YOU HAVE EXPERIENCED EPILEPSY OR SEIZURES, SEEK MEDICAL ADVICE BEFORE USE. VISUAL EFFECTS MAY CAUSE SEIZURES, EVEN WITHOUT A PREVIOUS HISTORY. READ THE SAFETY INFORMATION BEFORE OPERATING THIS PRODUCT.</span></div>
+</main>
+
 <script>
 const square = document.getElementById('square');
 const warning = document.getElementById('warning');
