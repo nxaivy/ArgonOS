@@ -346,6 +346,25 @@ body {
 }
 .vc-ps img { display:block; width:100%; height:100%; object-fit:contain; }
 @media (max-width:700px), (pointer:coarse) {
+  /* Keep the chooser visually compact on narrow, portrait screens. */
+  #chooserHeader {
+    transform:scale(.82);
+    transform-origin:top left;
+  }
+  #chooserClock {
+    transform:scale(.82);
+    transform-origin:top right;
+  }
+  #userChoices {
+    transform:translateX(2cqw) scale(.82);
+  }
+  #userChooser.visible #userChoices {
+    transform:translateX(0) scale(.82);
+  }
+  .user-card {
+    width:18cqw;
+    min-width:0;
+  }
   body {
     display:flex;
     flex-direction:column;
