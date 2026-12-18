@@ -338,9 +338,33 @@ body {
   transform:translateX(-50%);
 }
 #chooserPower svg { width:55%; height:55%; fill:none; stroke:currentColor; stroke-width:2.2; }
-#chooserPower { transition:background .2s ease, transform .2s ease; }
+#chooserPower {
+  transition:background .2s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+#chooserPower::after {
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  padding:3px;
+  background:linear-gradient(90deg, #242424 0%, #fff 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:0;
+  pointer-events:none;
+}
+#userChooser.power-selected #chooserPower {
+  transform:translateX(-50%) scale(1.18);
+}
+#userChooser.power-selected #chooserPower::after {
+  opacity:1;
+  animation:selection-ring-spin 3s linear infinite;
+}
 #chooserPower:hover { background:rgba(255,255,255,.24); transform:translateX(-50%) scale(1.08); }
 #chooserPower:active { background:rgba(255,255,255,.32); transform:translateX(-50%) scale(.96); }
+#userChooser.power-selected #chooserPower:hover { transform:translateX(-50%) scale(1.18); }
+#userChooser.power-selected #chooserPower:active { transform:translateX(-50%) scale(1.08); }
 #chooserSelectHint {
   position:absolute;
   right:3cqw;
