@@ -205,6 +205,8 @@ body {
   border-color:rgba(255,255,255,.8);
 }
 .user-circle {
+  position:relative;
+  overflow:visible;
   display:grid;
   width:min(19cqh, 19cqw, 150px);
   aspect-ratio:1;
@@ -478,7 +480,7 @@ body {
   #yourUserCard .user-circle {
     border-width:1px;
   }
-  #yourUserCard.selected .user-circle::after {
+  .user-card.selected .user-circle::after {
     inset:-2px;
     padding:1.5px;
     background:linear-gradient(90deg, #333 0%, #aaa 100%);
