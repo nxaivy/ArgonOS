@@ -776,6 +776,7 @@ setInterval(updateChooserClock, 1000);
 let selectedUserIndex = 1;
 let chooserAxisHeld = false;
 const chooserDpadHeld = new Map();
+const chooserDownHeld = new Map();
 
 function selectUser(index) {
   selectedUserIndex = (index + userCards.length) % userCards.length;
@@ -798,6 +799,9 @@ document.querySelectorAll('#virtualController [data-control]').forEach((button) 
     if (control === 'ps') finishControllerPrompt();
     if (control === 'left') selectUser(selectedUserIndex - 1);
     if (control === 'right') selectUser(selectedUserIndex + 1);
+    if (control === 'down' && userChooser.classList.contains('visible')) {
+      chooserPower.click();
+    }
     if (control === 'confirm' && userChooser.classList.contains('visible')) {
       userCards[selectedUserIndex].click();
     }
@@ -841,11 +845,20 @@ function checkControllerButtons() {
     if (userChooser.classList.contains('visible')) {
       const leftPressed = !!gamepad.buttons[14]?.pressed;
       const rightPressed = !!gamepad.buttons[15]?.pressed;
+      const downPressed = !!gamepad.buttons[13]?.pressed;
       const axisX = gamepad.axes[0] || 0;
+      const axisY = gamepad.axes[1] || 0;
       const direction = leftPressed || axisX < -0.5 ? -1 : rightPressed || axisX > 0.5 ? 1 : 0;
       const directionHeld = chooserDpadHeld.get(gamepad.index) || false;
+      const downHeld = chooserDownHeld.get(gamepad.index) || false;
 
       if (direction && !directionHeld) selectUser(selectedUserIndex + direction);
+      if (downPressed || axisY > 0.5) {
+        if (!downHeld) chooserPower.click();
+        chooserDownHeld.set(gamepad.index, true);
+      } else {
+        chooserDownHeld.set(gamepad.index, false);
+      }
       chooserDpadHeld.set(gamepad.index, !!direction);
 
       const confirmPressed = !!gamepad.buttons[0]?.pressed;
@@ -869,7 +882,10 @@ window.addEventListener("keydown", (event) => {
   }
 
   if (!userChooser.classList.contains('visible') || event.repeat) return;
-  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    chooserPower.click();
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
     selectUser(selectedUserIndex + (event.key === "ArrowLeft" ? -1 : 1));
   } else if (event.key === "Enter" || event.key === " ") {
