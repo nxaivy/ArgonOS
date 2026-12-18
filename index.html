@@ -243,11 +243,11 @@ body {
   to { transform:rotate(360deg); }
 }
 #addUserCard .user-circle {
-  background:rgba(115,120,132,.48);
+  background:rgba(92,96,104,.28);
   border-color:transparent;
 }
 #addUserCard.selected .user-circle {
-  background:rgba(145,150,162,.62);
+  background:rgba(92,96,104,.38);
   border-color:transparent;
 }
 .user-card .user-circle { flex:none; }
@@ -709,7 +709,7 @@ body {
 </main>
 <section id="virtualController" aria-label="Virtual PlayStation controller">
   <div class="vc-dpad" aria-label="Directional buttons">
-    <button class="vc-button vc-up" type="button" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/></svg></button>
+    <button class="vc-button vc-up" type="button" data-control="up" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/></svg></button>
     <button class="vc-button vc-down" type="button" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 2 4h20L12 21Z"/></svg></button>
     <button class="vc-button vc-left" type="button" data-control="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 20 2v20L3 12Z"/></svg></button>
     <button class="vc-button vc-right" type="button" data-control="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 12-17 10V2l17 10Z"/></svg></button>
@@ -801,6 +801,7 @@ let selectedUserIndex = 1;
 let chooserAxisHeld = false;
 const chooserDpadHeld = new Map();
 const chooserDownHeld = new Map();
+const chooserUpHeld = new Map();
 
 function selectUser(index) {
   selectedUserIndex = (index + userCards.length) % userCards.length;
@@ -825,6 +826,9 @@ document.querySelectorAll('#virtualController [data-control]').forEach((button) 
     if (control === 'right') selectUser(selectedUserIndex + 1);
     if (control === 'down' && userChooser.classList.contains('visible')) {
       chooserPower.click();
+    }
+    if (control === 'up' && userChooser.classList.contains('visible')) {
+      userChooser.classList.remove('power-selected');
     }
     if (control === 'confirm' && userChooser.classList.contains('visible')) {
       userCards[selectedUserIndex].click();
@@ -870,13 +874,21 @@ function checkControllerButtons() {
       const leftPressed = !!gamepad.buttons[14]?.pressed;
       const rightPressed = !!gamepad.buttons[15]?.pressed;
       const downPressed = !!gamepad.buttons[13]?.pressed;
+      const upPressed = !!gamepad.buttons[12]?.pressed;
       const axisX = gamepad.axes[0] || 0;
       const axisY = gamepad.axes[1] || 0;
       const direction = leftPressed || axisX < -0.5 ? -1 : rightPressed || axisX > 0.5 ? 1 : 0;
       const directionHeld = chooserDpadHeld.get(gamepad.index) || false;
       const downHeld = chooserDownHeld.get(gamepad.index) || false;
+      const upHeld = chooserUpHeld.get(gamepad.index) || false;
 
       if (direction && !directionHeld) selectUser(selectedUserIndex + direction);
+      if (upPressed || axisY < -0.5) {
+        if (!upHeld) userChooser.classList.remove('power-selected');
+        chooserUpHeld.set(gamepad.index, true);
+      } else {
+        chooserUpHeld.set(gamepad.index, false);
+      }
       if (downPressed || axisY > 0.5) {
         if (!downHeld) chooserPower.click();
         chooserDownHeld.set(gamepad.index, true);
@@ -909,6 +921,9 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown") {
     event.preventDefault();
     chooserPower.click();
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    userChooser.classList.remove('power-selected');
   } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
     selectUser(selectedUserIndex + (event.key === "ArrowLeft" ? -1 : 1));
