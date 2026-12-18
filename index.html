@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -500,26 +502,30 @@ body {
   pointer-events:none;
 }
 @media (max-width:700px), (pointer:coarse) {
-  body {
-    display:grid;
-    place-items:center;
+  html, body {
+    position:fixed;
+    inset:0;
     width:100%;
-    min-height:100dvh;
-    height:100dvh;
+    height:100%;
+    min-height:0;
+    margin:0;
+    padding:0;
     overflow:hidden;
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   #stage {
-    grid-area:1 / 1;
-    margin:auto;
-    width:min(100vw,177.7778vh);
-    height:min(100vh,56.25vw);
+    position:fixed;
+    left:var(--viewport-center-x, 50vw);
+    top:var(--viewport-center-y, 50dvh);
+    margin:0;
+    transform:translate(-50%,-50%);
+    width:min(100vw,177.7778dvh);
+    height:min(100dvh,56.25vw);
   }
   #virtualController {
     display:block;
     position:fixed;
     left:50%;
-    top:calc(50% + min(28.125vw, 50vh) + 12px);
+    top:calc(50dvh + min(28.125vw, 50dvh) + 12px);
     bottom:auto;
     width:min(92vw,430px);
     height:190px;
@@ -549,16 +555,20 @@ body {
 
 /* In landscape, the touch controller floats above the emulated display. */
 @media (orientation:landscape) and (pointer:coarse) {
-  body {
-    display:grid;
-    place-items:center;
-    width:100vw;
-    height:100dvh;
+  html, body {
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
     min-height:0;
+    margin:0;
+    padding:0;
     overflow:hidden;
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  #stage { margin:auto; }
+  #stage {
+    left:var(--viewport-center-x, 50vw);
+    top:var(--viewport-center-y, 50dvh);
+  }
   #virtualController {
     position:fixed;
     left:0;
@@ -581,11 +591,13 @@ body {
     width:min(32svw,27svh,180px);
     height:min(32svw,27svh,180px);
   }
-  .vc-dpad { left:max(5vw, env(safe-area-inset-left)); }
-  .vc-face { right:max(5vw, env(safe-area-inset-right)); }
+  .vc-dpad { left:max(5vw, env(safe-area-inset-left)); width:200px; height:200px; }
+  .vc-face { right:max(5vw, env(safe-area-inset-right)); width:200px; height:200px; }
   .vc-dpad .vc-button,
   .vc-face .vc-button {
-    width:31%;
+    width:64px;
+    min-width:64px;
+    height:64px;
   }
   .vc-dpad .vc-button { font-size:min(6svh,6svw,34px); }
   .vc-face .vc-button { font-size:min(5svh,5svw,30px); }
@@ -671,6 +683,33 @@ body {
 <script>
 const stageFrame = document.getElementById('stage');
 const desktopScreen = document.getElementById('desktopScreen');
+const virtualController = document.getElementById('virtualController');
+
+function updateViewportLayout() {
+  const viewport = window.visualViewport;
+  const width = viewport ? viewport.width : window.innerWidth;
+  const height = viewport ? viewport.height : window.innerHeight;
+  const offsetLeft = viewport ? viewport.offsetLeft : 0;
+  const offsetTop = viewport ? viewport.offsetTop : 0;
+  document.documentElement.style.setProperty('--viewport-center-x', `${offsetLeft + width / 2}px`);
+  document.documentElement.style.setProperty('--viewport-center-y', `${offsetTop + height / 2}px`);
+
+  if (window.matchMedia('(orientation: landscape) and (pointer: coarse)').matches) {
+    virtualController.style.top = 'auto';
+    virtualController.style.bottom = '0';
+  } else if (window.matchMedia('(max-width:700px), (pointer:coarse)').matches) {
+    const stageBottom = stageFrame.getBoundingClientRect().bottom;
+    virtualController.style.top = `${stageBottom + 12}px`;
+    virtualController.style.bottom = 'auto';
+  }
+}
+updateViewportLayout();
+window.addEventListener('resize', updateViewportLayout, { passive:true });
+window.addEventListener('orientationchange', () => requestAnimationFrame(updateViewportLayout), { passive:true });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', updateViewportLayout, { passive:true });
+  window.visualViewport.addEventListener('scroll', updateViewportLayout, { passive:true });
+}
 const EMULATED_WIDTH = 1920;
 const EMULATED_HEIGHT = 1080;
 
@@ -685,7 +724,7 @@ function fitEmulatedScreen() {
   desktopScreen.style.setProperty('--screen-scale', String(scale));
 }
 fitEmulatedScreen();
-new ResizeObserver(fitEmulatedScreen).observe(stageFrame);
+new ResizeObserver(() => { fitEmulatedScreen(); updateViewportLayout(); }).observe(stageFrame);
 
 const square = document.getElementById('square');
 const warning = document.getElementById('warning');
