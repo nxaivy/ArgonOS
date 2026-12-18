@@ -501,10 +501,8 @@ body {
 }
 @media (max-width:700px), (pointer:coarse) {
   body {
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
+    display:grid;
+    place-items:center;
     width:100%;
     min-height:100dvh;
     height:100dvh;
@@ -512,10 +510,23 @@ body {
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   #stage {
+    grid-area:1 / 1;
+    margin:auto;
     width:min(100vw,177.7778vh);
     height:min(100vh,56.25vw);
   }
-  #virtualController { display:block; }
+  #virtualController {
+    display:block;
+    position:fixed;
+    left:50%;
+    top:calc(50% + min(28.125vw, 50vh) + 12px);
+    bottom:auto;
+    width:min(92vw,430px);
+    height:190px;
+    margin:0;
+    transform:translateX(-50%);
+    z-index:20;
+  }
 }
 
 /* Native landscape canvas sizes: 16:9 default, 4:3 iPad, 16:10 Android tablets. */
@@ -572,7 +583,11 @@ body {
   }
   .vc-dpad { left:max(5vw, env(safe-area-inset-left)); }
   .vc-face { right:max(5vw, env(safe-area-inset-right)); }
-  .vc-dpad .vc-button { width:31%; font-size:min(6svh,6svw,34px); }
+  .vc-dpad .vc-button,
+  .vc-face .vc-button {
+    width:31%;
+  }
+  .vc-dpad .vc-button { font-size:min(6svh,6svw,34px); }
   .vc-face .vc-button { font-size:min(5svh,5svw,30px); }
   .vc-center { bottom:17%; gap:min(5svw,42px); }
   .vc-center .vc-button {
