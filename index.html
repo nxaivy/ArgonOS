@@ -166,9 +166,10 @@ body {
   font:300 clamp(8px, 2.4cqh, 17px) "Plus Jakarta Sans", sans-serif;
   cursor:pointer;
   transform:scale(.78);
-  transition:transform .25s cubic-bezier(.16, 1, .3, 1);
+  transition:transform .38s cubic-bezier(.22, 1, .36, 1);
+  transform-origin:center center;
 }
-.user-card.selected { transform:scale(1); }
+.user-card.selected { transform:scale(1.12); }
 .user-card:focus,
 .user-card:focus-visible { outline:none; }
 #yourUserCard .user-circle {
@@ -194,15 +195,13 @@ body {
 @keyframes selection-ring-spin {
   to { transform:rotate(360deg); }
 }
-#addUserCard {
-  transform:scale(1);
-  transition:transform .22s cubic-bezier(.16, 1, .3, 1);
-}
-#addUserCard.selected {
-  transform:scale(1.12);
+#addUserCard .user-circle {
+  background:rgba(115,120,132,.48);
+  border-color:rgba(255,255,255,.16);
 }
 #addUserCard.selected .user-circle {
-  border-color:rgba(255,255,255,.8);
+  background:rgba(145,150,162,.62);
+  border-color:rgba(255,255,255,.9);
 }
 .user-circle {
   position:relative;
@@ -229,19 +228,28 @@ body {
 }
 #userChooser.visible #yourUserCard { opacity:1; }
 #playerNumber {
-  display:block;
+  display:none;
   margin-bottom:1cqh;
   color:#fff;
   font-size:clamp(7px,1.6cqh,12px);
   line-height:1;
 }
-#playerNumber svg {
+.user-card.selected #playerNumber { display:block; }
+#playerNumber svg, #addPlayerNumber svg {
   display:block;
   width:clamp(20px,3.5cqh,28px);
   height:clamp(20px,3.5cqh,28px);
   margin:0 auto;
   fill:currentColor;
 }
+.player-number {
+  display:none;
+  margin-bottom:1cqh;
+  color:#fff;
+  font-size:clamp(7px,1.6cqh,12px);
+  line-height:1;
+}
+.user-card.selected .player-number { display:block; }
 #userOptions {
   display:flex;
   align-items:center;
@@ -251,6 +259,13 @@ body {
   color:rgba(255,255,255,.9);
   font-size:clamp(7px,1.8cqh,13px);
   font-weight:500;
+  opacity:0;
+  transform:translateY(-5px);
+  transition:opacity .22s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+}
+#yourUserCard.selected #userOptions {
+  opacity:1;
+  transform:translateY(0);
 }
 #userOptions svg {
   width:clamp(14px,2.6cqh,20px);
@@ -381,16 +396,14 @@ body {
   display:block;
   width:58%;
   height:58%;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
+  fill:currentColor;
+  stroke:none;
   pointer-events:none;
 }
 .vc-center .vc-button svg {
   width:64%;
   height:64%;
+  fill:currentColor;
 }
 
 .vc-dpad,.vc-face {
@@ -528,14 +541,15 @@ body {
     </header>
     <div id="userChoices">
       <button class="user-card" id="addUserCard" type="button" aria-label="Add user">
-        <span class="user-circle" aria-hidden="true"><svg class="add-symbol" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 8V40M8 24H40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
+        <span id="addPlayerNumber" class="player-number" aria-hidden="true">1<svg viewBox="0 0 32 32"><path d="M5 10.5 8 5h16l3 5.5 3 12a2 2 0 0 1-3.2 2L20 20H12l-6.8 4.5A2 2 0 0 1 2 22.5l3-12ZM11 10v7m-3.5-3.5h7M22 12h.1M25 15h.1"/></svg></span>
+        <span class="user-circle" aria-hidden="true"><svg class="add-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8V40M8 24H40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
         <span>Add User</span>
       </button>
       <button class="user-card selected" id="yourUserCard" type="button" aria-label="Continue as Your Name">
-        <span id="playerNumber" aria-hidden="true">1<svg viewBox="0 0 32 32"><path d="M5 10.5 8 5h16l3 5.5 3 12a2 2 0 0 1-3.2 2L20 20H12l-6.8 4.5A2 2 0 0 1 2 22.5l3-12ZM11 10v7m-3.5-3.5h7M22 12h.1M25 15h.1"/></svg></span>
+        <span id="playerNumber" class="player-number" aria-hidden="true">1<svg viewBox="0 0 32 32"><path d="M5 10.5 8 5h16l3 5.5 3 12a2 2 0 0 1-3.2 2L20 20H12l-6.8 4.5A2 2 0 0 1 2 22.5l3-12ZM11 10v7m-3.5-3.5h7M22 12h.1M25 15h.1"/></svg></span>
         <span class="user-circle" aria-hidden="true"></span>
         <span>Your Name</span>
-        <span id="userOptions" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h10"/></svg>Options</span>
+        <span id="userOptions" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 8h10M7 12h10M7 16h10" fill="currentColor" stroke="none"/></svg>Options</span>
       </button>
     </div>
     <button id="chooserPower" type="button" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 2v10M6.2 5.8a9 9 0 1 0 11.6 0"/></svg></button>
@@ -546,20 +560,20 @@ body {
 </main>
 <section id="virtualController" aria-label="Virtual PlayStation controller">
   <div class="vc-dpad" aria-label="Directional buttons">
-    <button class="vc-button vc-up" type="button" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-8 7 8" /></svg></button>
-    <button class="vc-button vc-down" type="button" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 8 7-8" /></svg></button>
-    <button class="vc-button vc-left" type="button" data-control="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-8 7 8 7" /></svg></button>
-    <button class="vc-button vc-right" type="button" data-control="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 8 7-8 7" /></svg></button>
+    <button class="vc-button vc-up" type="button" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/></svg></button>
+    <button class="vc-button vc-down" type="button" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 2 4h20L12 21Z"/></svg></button>
+    <button class="vc-button vc-left" type="button" data-control="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 20 2v20L3 12Z"/></svg></button>
+    <button class="vc-button vc-right" type="button" data-control="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 12-17 10V2l17 10Z"/></svg></button>
   </div>
   <div class="vc-face" aria-label="Action buttons">
-    <button class="vc-button vc-triangle" type="button" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 21 20H3L12 4Z" /></svg></button>
-    <button class="vc-button vc-square" type="button" aria-label="Square"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" /></svg></button>
-    <button class="vc-button vc-circle" type="button" aria-label="Circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /></svg></button>
-    <button class="vc-button vc-cross" type="button" data-control="confirm" aria-label="Cross, confirm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    <button class="vc-button vc-triangle" type="button" aria-label="Triangle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 23 21H1L12 3Z"/></svg></button>
+    <button class="vc-button vc-square" type="button" aria-label="Square"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/></svg></button>
+    <button class="vc-button vc-circle" type="button" aria-label="Circle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg></button>
+    <button class="vc-button vc-cross" type="button" data-control="confirm" aria-label="Cross, confirm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h5v7h6V2h5v7h2v6h-2v7h-5v-7H9v7H4v-7H2V9h2V2Z"/></svg></button>
   </div>
   <div class="vc-center">
-    <button class="vc-button" type="button" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.3 10.8 7.4-4.5M8.3 13.2l7.4 4.5" /></svg></button>
-    <button class="vc-button" type="button" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+    <button class="vc-button" type="button" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2a4 4 0 1 1-3.87 5H9.87a4 4 0 1 1 0-2h4.26A4 4 0 0 1 18 2ZM6 10a4 4 0 1 1 3.87 5h4.26a4 4 0 1 1 0-2H9.87A4 4 0 0 1 6 10Z"/></svg></button>
+    <button class="vc-button" type="button" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg></button>
   </div>
   <button class="vc-button vc-ps" type="button" data-control="ps" aria-label="PlayStation button">
     <img src="./PSButton.png" alt="">
