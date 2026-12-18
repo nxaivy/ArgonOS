@@ -173,6 +173,16 @@ body {
   transform-origin:center center;
 }
 #addUserCard { transform:translate(calc(-50% - clamp(150px,18cqw,250px)),-50%) scale(.90); }
+#userChooser:not(.visible) #addUserCard {
+  transform:translate(calc(-50% + 42cqw),-50%) scale(.90);
+  opacity:0;
+}
+#userChooser:not(.visible) #yourUserCard {
+  transform:translate(calc(-50% + 42cqw),-50%) scale(1.08);
+  opacity:0;
+}
+#userChooser.visible #addUserCard,
+#userChooser.visible #yourUserCard { opacity:1; }
 #yourUserCard { transform:translate(calc(-50% + clamp(150px,18cqw,250px)),-50%) scale(.90); }
 #addUserCard.selected,
 #yourUserCard.selected { transform:translate(-50%,-50%) scale(1.08); }
@@ -463,57 +473,8 @@ body {
   transform:translateX(-50%) scale(.92);
 }
 @media (max-width:700px), (pointer:coarse) {
-  /* Keep the chooser visually compact on narrow, portrait screens. */
-  #chooserHeader {
-    left:0;
-    right:0;
-    width:100%;
-    text-align:center;
-    transform:scale(.82);
-    transform-origin:top center;
-  }
-  #chooserClock {
-    transform:scale(.82);
-    transform-origin:top right;
-  }
-  #userChoices {
-    top:51%;
-    transform:none;
-  }
-  .user-card {
-    width:18cqw;
-  }
-  #addUserCard { transform:translate(calc(-50% - clamp(150px,44cqw,220px)),-50%) scale(.94); }
-  #yourUserCard { transform:translate(calc(-50% + clamp(150px,44cqw,220px)),-50%) scale(.94); }
-  #addUserCard.selected,
-  #yourUserCard.selected { transform:translate(-50%,-50%) scale(1.08); }
-  .user-circle {
-    width:clamp(68px,22cqh,120px);
-  }
-  .user-card {
-    width:18cqw;
-    min-width:0;
-  }
-  #chooserHeader {
-    left:0;
-    right:0;
-    width:100%;
-    text-align:center;
-    transform:scale(.82);
-    transform-origin:top center;
-  }
-  .add-symbol {
-    width:22px;
-    height:22px;
-  }
-  #yourUserCard .user-circle {
-    border-width:1px;
-  }
-  .user-card.selected .user-circle::after {
-    inset:-2px;
-    padding:1.5px;
-    background:linear-gradient(90deg, #333 0%, #aaa 100%);
-  }
+  /* The OS itself remains the exact desktop composition inside the 16:9 stage.
+     Only the page flow and external touch controls adapt to mobile. */
   body {
     display:flex;
     flex-direction:column;
@@ -528,7 +489,8 @@ body {
   }
   #stage {
     width:min(100vw,177.7778vh);
-    height:min(100vh,56.25vw);
+    height:min(100vw * 0.5625,100vh);
+    flex:none;
   }
   #virtualController { display:block; }
 }
