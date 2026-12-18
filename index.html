@@ -827,8 +827,10 @@ document.querySelectorAll('#virtualController [data-control]').forEach((button) 
     event.preventDefault();
     const control = button.dataset.control;
     if (control === 'ps') finishControllerPrompt();
-    if (control === 'left') selectUser(selectedUserIndex - 1);
-    if (control === 'right') selectUser(selectedUserIndex + 1);
+    if (!userChooser.classList.contains('power-selected')) {
+      if (control === 'left') selectUser(selectedUserIndex - 1);
+      if (control === 'right') selectUser(selectedUserIndex + 1);
+    }
     if (control === 'down' && userChooser.classList.contains('visible')) {
       chooserPower.click();
     }
@@ -888,7 +890,9 @@ function checkControllerButtons() {
       const downHeld = chooserDownHeld.get(gamepad.index) || false;
       const upHeld = chooserUpHeld.get(gamepad.index) || false;
 
-      if (direction && !directionHeld) selectUser(selectedUserIndex + direction);
+      if (direction && !directionHeld && !userChooser.classList.contains('power-selected')) {
+        selectUser(selectedUserIndex + direction);
+      }
       if (upPressed || axisY < -0.5 || secondaryAxisY < -0.5) {
         if (!upHeld) returnToUserList();
         chooserUpHeld.set(gamepad.index, true);
@@ -933,7 +937,9 @@ window.addEventListener("keydown", (event) => {
     returnToUserList();
   } else if (!event.repeat && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     event.preventDefault();
-    selectUser(selectedUserIndex + (event.key === "ArrowLeft" ? -1 : 1));
+    if (!userChooser.classList.contains('power-selected')) {
+      selectUser(selectedUserIndex + (event.key === "ArrowLeft" ? -1 : 1));
+    }
   } else if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     userCards[selectedUserIndex].click();
