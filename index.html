@@ -355,7 +355,7 @@ body {
 }
 .vc-ps {
   left:50%;
-  bottom:6%;
+  bottom:0;
   width:32px;
   height:32px;
   min-width:32px;
@@ -371,6 +371,9 @@ body {
   height:58%;
   margin:auto;
   object-fit:contain;
+}
+.vc-ps:active {
+  transform:translateX(-50%) scale(.92);
 }
 @media (max-width:700px), (pointer:coarse) {
   /* Keep the chooser visually compact on narrow, portrait screens. */
