@@ -199,6 +199,14 @@ body {
 #userChooser.visible #yourUserCard { opacity:.62; }
 #userChooser.visible #addUserCard.selected,
 #userChooser.visible #yourUserCard.selected { opacity:1; }
+#userChooser.power-selected .user-card { opacity:.62; }
+#userChooser.power-selected .user-card.selected {
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1.08);
+}
+#userChooser.power-selected .user-card.selected .user-circle::after { display:none; }
+#userChooser.power-selected .user-card.selected .player-number,
+#userChooser.power-selected #userOptions { opacity:0; transform:translateY(5px); }
 #yourUserCard { transform:translate(calc(-50% + clamp(150px,18cqw,250px)),-50%) scale(.90); }
 #addUserCard.selected,
 #yourUserCard.selected { transform:translate(-50%,-50%) scale(1.08); }
@@ -295,6 +303,7 @@ body {
   opacity:1;
   transform:translateY(0);
 }
+#userChooser.power-selected #userOptions { opacity:0; transform:translateY(-5px); }
 #addUserCard #userOptions { display:none; }
 #userOptions svg {
   width:clamp(14px,2.6cqh,20px);
@@ -329,6 +338,9 @@ body {
   transform:translateX(-50%);
 }
 #chooserPower svg { width:55%; height:55%; fill:none; stroke:currentColor; stroke-width:2.2; }
+#chooserPower { transition:background .2s ease, transform .2s ease; }
+#chooserPower:hover { background:rgba(255,255,255,.24); transform:translateX(-50%) scale(1.08); }
+#chooserPower:active { background:rgba(255,255,255,.32); transform:translateX(-50%) scale(.96); }
 #chooserSelectHint {
   position:absolute;
   right:3cqw;
@@ -751,6 +763,7 @@ const addUserCard = document.getElementById('addUserCard');
 const yourUserCard = document.getElementById('yourUserCard');
 const userCards = [addUserCard, yourUserCard];
 const chooserClock = document.getElementById('chooserClock');
+const chooserPower = document.getElementById('chooserPower');
 
 function updateChooserClock() {
   chooserClock.textContent = new Intl.DateTimeFormat(undefined, {
@@ -767,7 +780,12 @@ const chooserDpadHeld = new Map();
 function selectUser(index) {
   selectedUserIndex = (index + userCards.length) % userCards.length;
   userCards.forEach((card, i) => card.classList.toggle('selected', i === selectedUserIndex));
+  userChooser.classList.remove('power-selected');
 }
+
+chooserPower.addEventListener('click', () => {
+  userChooser.classList.add('power-selected');
+});
 
 userCards.forEach((card, index) => {
   card.addEventListener('click', () => selectUser(index));
